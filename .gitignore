@@ -33,9 +33,19 @@ Thumbs.db
 *.swp
 *.swo
 
+# Backend / .NET
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json
+
 # Backend / Python cache (for upcoming backend services)
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 *.egg-info/
+
+# VS Code C# Dev Tools - Auto-generated runners
+.vscodecsdt/Runners/
