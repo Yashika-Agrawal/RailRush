@@ -1,9 +1,13 @@
-name: RailRush Deployment
+name: RailRush Frontend Deployment
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+  workflow_dispatch:
 
 jobs:
   docker-build-push:
@@ -45,14 +49,14 @@ jobs:
         run: |
           cd /home/ubuntu/RailRush
           git pull
-      - name: Pull latest Docker images
+      - name: Pull latest frontend Docker image
         run: |
-          cd /home/ubuntu/RailRush/frontend
-          docker compose pull
-      - name: Deploy updated services with Docker Compose
+          cd /home/ubuntu/RailRush
+          docker compose pull frontend
+      - name: Deploy updated frontend container
         run: |
-          cd /home/ubuntu/RailRush/frontend
-          docker compose up -d
+          cd /home/ubuntu/RailRush
+          docker compose up -d --no-deps frontend
       - name: Clean up unused Docker images
         run: |
           docker image prune -f

@@ -1,0 +1,49 @@
+services:
+  frontend:
+    image: yashika292002/railrush:latest
+    restart: always
+    networks:
+      - internal-net
+
+  postgres:
+    image: postgres:18-alpine3.24
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-railrush}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-railrush_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-railrush}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-railrush} -d ${POSTGRES_DB:-railrush}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal-net
+
+  caddy:
+    image: caddy:alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal-net
+    depends_on:
+      - frontend
+
+networks:
+  internal-net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
