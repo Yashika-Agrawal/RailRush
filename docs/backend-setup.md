@@ -50,3 +50,12 @@ Models/*.cs (C# classes)  ──▶  AppDbContext.cs  ──▶  EF Migration  �
 1. **Models** define the shape of each table (`Train`, `Station`, `TrainStop`, `TrainRunningDay`).
 2. **`AppDbContext`** maps those classes to Postgres tables and enforces constraints (`UNIQUE`, foreign keys).
 3. **Migrations** generate versioned C# + SQL scripts whenever our schema evolves, so database changes are tracked in Git.
+
+---
+
+## 5. Models & C# Basics
+
+- **`{ get; set; }` (Properties):** Lets EF Core read values when saving to Postgres and write values when loading rows back into C# objects.
+- **`TimeOnly?` (Nullable time):** Maps to Postgres `time` (without a date). The `?` means it can be `null` (origin has no arrival; destination has no departure).
+- **Navigation Properties (`public Train Train { get; set; } = null!;`):** Tell EF Core that `TrainId` is a Foreign Key to `Train`, and let us write `stop.Train.Name` in queries.
+- **`DayOfWeek` enum:** Built-in C# enum (`0 = Sunday .. 6 = Saturday`) stored as an `int` in Postgres.
