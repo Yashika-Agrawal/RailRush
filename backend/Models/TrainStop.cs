@@ -12,6 +12,6 @@ public class TrainStop
     public int? DepartureDateOffset { get; set; }
 
     //Navigation Properties
-    public Train Train { get; set; }
-    public Station Station { get; set; }
+    public Train Train { get; set; } = null!;
+    public Station Station { get; set; } = null!;
 }
