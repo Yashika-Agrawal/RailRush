@@ -11,7 +11,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ label, helperText, error, isDataMono = false, id, className, ...props }, ref) => {
-    const inputId = id || React.useId();
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
 
     return (
       <div className="flex flex-col gap-1 w-full">
@@ -33,7 +34,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             }
             className={twMerge(
               clsx(
-                'h-[44px] w-full px-space-3 bg-surface-1 text-text border border-border-strong rounded-sm text-sm transition-all duration-fast placeholder:text-text-disabled',
+                'h-[44px] w-full px-space-3 bg-surface-1 text-text border border-border-strong rounded-sm text-sm transition-all duration-fast placeholder:text-text-3',
                 'focus:outline-none focus:border-action focus:ring-1 focus:ring-action',
                 isDataMono && 'font-data tabular-nums tracking-wider',
                 error && 'border-error focus:border-error focus:ring-error',

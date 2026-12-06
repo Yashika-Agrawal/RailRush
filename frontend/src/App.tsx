@@ -125,18 +125,18 @@ export const App: React.FC = () => {
                 <h3 className="font-display text-xl font-bold">
                   12951 · Rajdhani Express
                 </h3>
-                <p className="text-xs text-text-3 font-data">NDLS ➔ MMCT · TATKAL QUOTA</p>
+                <p className="text-xs text-text-3 font-data">MMCT ➔ NDLS · TATKAL QUOTA</p>
               </div>
               <StatusPill status="live" label="TRACKING" />
             </div>
 
             <RouteTimeline
               stops={[
-                { code: 'NDLS', name: 'New Delhi', time: '16:50', passed: true },
-                { code: 'KOTA', name: 'Kota Junction', time: '21:30', passed: true, haltMinutes: 10 },
-                { code: 'RTM', name: 'Ratlam Junction', time: '01:30', current: true, haltMinutes: 5 },
-                { code: 'BRC', name: 'Vadodara Junction', time: '04:55', haltMinutes: 8 },
-                { code: 'MMCT', name: 'Mumbai Central', time: '08:35' },
+                { code: 'MMCT', name: 'Mumbai Central', time: '17:00', passed: true, platform: 4 },
+                { code: 'BRC', name: 'Vadodara Junction', time: '21:06', passed: true, haltMinutes: 10, platform: 2 },
+                { code: 'RTM', name: 'Ratlam Junction', time: '00:28', dayOffset: 1, current: true, haltMinutes: 5, platform: 3 },
+                { code: 'KOTA', name: 'Kota Junction', time: '03:15', dayOffset: 1, haltMinutes: 10, platform: 1 },
+                { code: 'NDLS', name: 'New Delhi', time: '08:32', dayOffset: 2, platform: 16 },
               ]}
             />
           </Card>
@@ -153,7 +153,7 @@ export const App: React.FC = () => {
             <div className="flex justify-between items-start border-b border-black/15 pb-4">
               <div>
                 <span className="text-[11px] font-bold tracking-widest uppercase opacity-75">Boarding Pass</span>
-                <div className="font-display font-bold text-2xl tracking-wide">NDLS ➔ MMCT</div>
+                <div className="font-display font-bold text-2xl tracking-wide">MMCT ➔ NDLS</div>
               </div>
               <div className="text-right">
                 <span className="text-[11px] font-bold tracking-widest uppercase opacity-75">Train No.</span>

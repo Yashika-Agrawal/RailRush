@@ -22,11 +22,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-body font-semibold rounded-sm transition-all duration-fast select-none outline-none disabled:cursor-not-allowed disabled:opacity-50 active:translate-y-[1px] focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
+      'relative inline-flex items-center justify-center font-body font-semibold rounded-sm transition-all duration-fast select-none outline-none disabled:cursor-not-allowed disabled:opacity-50 active:translate-y-[1px] focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
     const sizeStyles = {
-      sm: 'h-[36px] px-space-3 text-xs',
-      md: 'h-[40px] px-space-4 text-sm',
+      sm: 'h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-space-3 text-xs',
+      md: 'h-[40px] [@media(pointer:coarse)]:min-h-[44px] px-space-4 text-sm',
       lg: 'h-[48px] px-space-6 text-base',
     };
 
@@ -45,6 +45,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={twMerge(
           clsx(
             baseStyles,
@@ -55,20 +56,26 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...props}
       >
-        {loading ? (
-          <span className="flex items-center gap-1.5" aria-label="Loading">
-            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+        <span className={clsx('inline-flex items-center justify-center gap-2', loading && 'invisible')}>
+          {children}
+        </span>
+        {loading && (
+          <span className="absolute inset-0 flex items-center justify-center gap-1.5">
+            <span className="sr-only" role="status">
+              Loading
+            </span>
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
             <span
+              aria-hidden="true"
               className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"
               style={{ animationDelay: '150ms' }}
             />
             <span
+              aria-hidden="true"
               className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"
               style={{ animationDelay: '300ms' }}
             />
           </span>
-        ) : (
-          children
         )}
       </button>
     );

@@ -8,17 +8,31 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ children, interactive = false, surface = 1, className, ...props }, ref) => {
+  ({ children, interactive = false, surface = 1, className, onClick, onKeyDown, ...props }, ref) => {
     const surfaceClass = {
       1: 'bg-surface-1',
       2: 'bg-surface-2',
       3: 'bg-surface-3',
     }[surface];
 
+    const isClickable = interactive && Boolean(onClick);
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(e);
+      if (e.defaultPrevented || !isClickable || !onClick) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
+      }
+    };
+
     return (
       <div
         ref={ref}
-        tabIndex={interactive ? 0 : undefined}
+        role={isClickable ? 'button' : undefined}
+        tabIndex={isClickable ? 0 : undefined}
+        onClick={onClick}
+        onKeyDown={isClickable ? handleKeyDown : onKeyDown}
         className={twMerge(
           clsx(
             surfaceClass,
