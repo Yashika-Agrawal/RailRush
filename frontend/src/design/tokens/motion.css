@@ -33,3 +33,13 @@
   --dur-route: 0ms;
   --bg-parallax: 0;
 }
+
+[data-calm-mode="true"] .animate-pulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+}

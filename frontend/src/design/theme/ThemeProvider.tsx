@@ -16,10 +16,28 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'railrush_theme';
 const CALM_STORAGE_KEY = 'railrush_calm_mode';
 
+function safeGet(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key: string, value: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors (e.g. blocked third-party storage / SecurityError)
+  }
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'dark';
-    const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+    const saved = safeGet(THEME_STORAGE_KEY) as Theme | null;
     if (saved === 'light' || saved === 'dark') return saved;
     // Check system preference if no explicit saved choice
     if (window.matchMedia('(prefers-color-scheme: light)').matches) {
@@ -30,7 +48,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   const [calmMode, setCalmModeState] = useState<boolean>(() => {
-    const saved = localStorage.getItem(CALM_STORAGE_KEY);
+    const saved = safeGet(CALM_STORAGE_KEY);
     if (saved !== null) return saved === 'true';
     // Auto-detect reduced-motion or save-data
     if (typeof window !== 'undefined') {
@@ -45,7 +63,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    safeSet(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   useEffect(() => {
@@ -55,7 +73,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       root.removeAttribute('data-calm-mode');
     }
-    localStorage.setItem(CALM_STORAGE_KEY, String(calmMode));
+    safeSet(CALM_STORAGE_KEY, String(calmMode));
   }, [calmMode]);
 
   const setTheme = (t: Theme) => setThemeState(t);

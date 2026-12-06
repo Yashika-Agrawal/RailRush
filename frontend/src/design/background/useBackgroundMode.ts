@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface BackgroundMode {
@@ -55,14 +55,21 @@ export function useBackgroundMode(): BackgroundMode {
     ? Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2) 
     : 1;
 
-  return {
-    isReducedMotion: isReducedMotion || calmMode,
-    isCalmMode: calmMode,
-    isSaveData,
-    isVisible,
-    isMobile,
-    nodeCount: isMobile ? 9 : 18,
-    maxFps: 30,
-    dpr,
-  };
+  const effectiveReducedMotion = isReducedMotion || calmMode;
+  const nodeCount = isMobile ? 9 : 18;
+  const maxFps = 30;
+
+  return useMemo(
+    () => ({
+      isReducedMotion: effectiveReducedMotion,
+      isCalmMode: calmMode,
+      isSaveData,
+      isVisible,
+      isMobile,
+      nodeCount,
+      maxFps,
+      dpr,
+    }),
+    [effectiveReducedMotion, calmMode, isSaveData, isVisible, isMobile, nodeCount, maxFps, dpr]
+  );
 }

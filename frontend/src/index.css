@@ -1,6 +1,6 @@
 @import './design/tokens/primitives.css';
-@import './design/tokens/theme-light.css';
 @import './design/tokens/theme-dark.css';
+@import './design/tokens/theme-light.css';
 @import './design/tokens/motion.css';
 
 @tailwind base;
@@ -8,8 +8,11 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
+  html {
     background-color: var(--color-bg);
+  }
+
+  html, body {
     color: var(--color-text);
     font-family: var(--font-body);
     min-height: 100dvh;

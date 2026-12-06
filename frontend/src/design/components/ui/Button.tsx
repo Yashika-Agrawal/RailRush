@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'bg-transparent text-text hover:bg-surface-2 hover:text-text active:bg-surface-3',
       lantern:
-        'bg-accent text-white hover:brightness-110 active:brightness-95',
+        'bg-accent text-bg hover:brightness-110 active:brightness-95',
     };
 
     return (

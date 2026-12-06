@@ -1,4 +1,4 @@
-:root, [data-theme="light"] {
+[data-theme="light"] {
   /* Surfaces */
   --color-bg: var(--primitive-paper-200);          /* #F2F5F8 */
   --color-raised: var(--primitive-paper-100);      /* #F8FAFC */

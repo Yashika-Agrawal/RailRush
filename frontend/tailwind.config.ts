@@ -1,5 +1,10 @@
 import type { Config } from 'tailwindcss';
 
+const c = (v: string) => ({ opacityValue }: { opacityValue?: string }) =>
+  opacityValue === undefined
+    ? `var(${v})`
+    : `color-mix(in srgb, var(${v}) calc(${opacityValue} * 100%), transparent)`;
+
 const config: Config = {
   content: [
     './index.html',
@@ -17,40 +22,43 @@ const config: Config = {
     },
     extend: {
       colors: {
-        bg: 'var(--color-bg)',
-        raised: 'var(--color-raised)',
+        bg: c('--color-bg'),
+        raised: c('--color-raised'),
         surface: {
-          1: 'var(--color-surface-1)',
-          2: 'var(--color-surface-2)',
-          3: 'var(--color-surface-3)',
+          1: c('--color-surface-1'),
+          2: c('--color-surface-2'),
+          3: c('--color-surface-3'),
         },
         text: {
-          DEFAULT: 'var(--color-text)',
-          2: 'var(--color-text-2)',
-          3: 'var(--color-text-3)',
-          disabled: 'var(--color-text-disabled)',
+          DEFAULT: c('--color-text'),
+          2: c('--color-text-2'),
+          3: c('--color-text-3'),
+          disabled: c('--color-text-disabled'),
         },
         border: {
-          DEFAULT: 'var(--color-border)',
-          subtle: 'var(--color-border)',
-          strong: 'var(--color-border-strong)',
+          DEFAULT: c('--color-border'),
+          subtle: c('--color-border'),
+          strong: c('--color-border-strong'),
         },
         action: {
-          DEFAULT: 'var(--color-action)',
-          hover: 'var(--color-action-hover)',
+          DEFAULT: c('--color-action'),
+          hover: c('--color-action-hover'),
         },
-        'on-action': 'var(--color-on-action)',
-        accent: 'var(--color-accent)',
+        'on-action': c('--color-on-action'),
+        accent: c('--color-accent'),
         ticket: {
-          DEFAULT: 'var(--color-ticket)',
-          ink: 'var(--color-ticket-ink)',
+          DEFAULT: c('--color-ticket'),
+          ink: c('--color-ticket-ink'),
         },
-        secondary: 'var(--color-secondary)',
-        success: 'var(--color-success)',
-        warning: 'var(--color-warning)',
-        error: 'var(--color-error)',
-        info: 'var(--color-info)',
-        focus: 'var(--color-focus)',
+        secondary: c('--color-secondary'),
+        success: c('--color-success'),
+        warning: c('--color-warning'),
+        error: c('--color-error'),
+        info: c('--color-info'),
+        focus: c('--color-focus'),
+      },
+      borderColor: {
+        DEFAULT: 'var(--color-border)',
       },
       fontFamily: {
         display: 'var(--font-display)',
