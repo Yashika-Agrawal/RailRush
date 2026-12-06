@@ -5,6 +5,7 @@ type Theme = 'dark' | 'light';
 interface ThemeContextType {
   theme: Theme;
   calmMode: boolean;
+  isSystemCalm: boolean;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setCalmMode: (calm: boolean) => void;
@@ -47,18 +48,30 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return 'dark';
   });
 
-  const [calmMode, setCalmModeState] = useState<boolean>(() => {
+  const [osPrefersReducedMotion, setOsPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const [userCalm, setUserCalm] = useState<boolean>(() => {
     const saved = safeGet(CALM_STORAGE_KEY);
     if (saved !== null) return saved === 'true';
-    // Auto-detect reduced-motion or save-data
     if (typeof window !== 'undefined') {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       // @ts-expect-error - navigator.connection is non-standard but supported on Chromium
-      const saveData = navigator.connection?.saveData === true;
-      return prefersReduced || saveData;
+      return navigator.connection?.saveData === true;
     }
     return false;
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setOsPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveCalm = osPrefersReducedMotion || userCalm;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -68,25 +81,26 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     const root = document.documentElement;
-    if (calmMode) {
+    if (effectiveCalm) {
       root.setAttribute('data-calm-mode', 'true');
     } else {
       root.removeAttribute('data-calm-mode');
     }
-    safeSet(CALM_STORAGE_KEY, String(calmMode));
-  }, [calmMode]);
+    safeSet(CALM_STORAGE_KEY, String(userCalm));
+  }, [effectiveCalm, userCalm]);
 
   const setTheme = (t: Theme) => setThemeState(t);
   const toggleTheme = () => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
-  const setCalmMode = (calm: boolean) => setCalmModeState(calm);
-  const toggleCalmMode = () => setCalmModeState((prev) => !prev);
+  const setCalmMode = (calm: boolean) => setUserCalm(calm);
+  const toggleCalmMode = () => setUserCalm((prev) => !prev);
 
   return (
     <ThemeContext.Provider
       value={{
         theme,
-        calmMode,
+        calmMode: effectiveCalm,
+        isSystemCalm: osPrefersReducedMotion,
         setTheme,
         toggleTheme,
         setCalmMode,

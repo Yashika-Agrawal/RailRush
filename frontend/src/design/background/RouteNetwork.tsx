@@ -136,13 +136,6 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
 
     // Read CSS tokens once at setup and update on <html data-theme / data-calm-mode> changes
     let tokens = readThemeTokens();
-    const observer = new MutationObserver(() => {
-      tokens = readThemeTokens();
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme', 'data-calm-mode'],
-    });
 
     // Generate station nodes over 1.1x width (-5% to 105%) and 1.3x height (-15% to 115%)
     const cols = 4;
@@ -231,20 +224,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
       });
     }
 
-    // Render loop
-    const render = (time: number) => {
-      if (!isVisible) {
-        animationFrameId = requestAnimationFrame(render);
-        return;
-      }
-
-      const elapsed = time - lastDrawTime;
-      if (elapsed < frameInterval) {
-        animationFrameId = requestAnimationFrame(render);
-        return;
-      }
-      lastDrawTime = time - (elapsed % frameInterval);
-
+    const draw = () => {
       const { lineColor, nodeColor, trainColor, parallaxFactor } = tokens;
       const opacity = density === 'dense' ? 0.6 : 1.0;
 
@@ -255,6 +235,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
       // Scroll parallax shift clamped to the 15% vertical overscan
       const maxParallax = height * 0.15;
       const parallaxOffset = Math.min(Math.max(0, scrollY * parallaxFactor * dpr), maxParallax);
+      const mouseYContent = mouseY + parallaxOffset;
       ctx.translate(0, -parallaxOffset);
 
       // 1. Draw rail route lines (1.5px with 45-degree bends)
@@ -265,7 +246,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
         if (!isReducedMotion && !isMobile) {
           const midX = (line.a.x + line.b.x) / 2;
           const midY = (line.a.y + line.b.y) / 2;
-          const distToMouse = Math.hypot(midX - mouseX, midY - mouseY);
+          const distToMouse = Math.hypot(midX - mouseX, midY - mouseYContent);
           if (distToMouse < 160 * dpr) {
             lineBoostMultiplier = 1 + (1 - distToMouse / (160 * dpr)) * 2.5;
           }
@@ -290,7 +271,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
         let isBrightened = false;
 
         if (!isReducedMotion && !isMobile) {
-          const distToMouse = Math.hypot(nx - mouseX, ny - mouseY);
+          const distToMouse = Math.hypot(nx - mouseX, ny - mouseYContent);
           if (distToMouse < 160 * dpr) {
             nodeRadius += (1 - distToMouse / (160 * dpr)) * 2.5 * dpr;
             isBrightened = true;
@@ -351,6 +332,34 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
       }
 
       ctx.restore();
+    };
+
+    const observer = new MutationObserver(() => {
+      tokens = readThemeTokens();
+      if (isReducedMotion) {
+        draw();
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-calm-mode'],
+    });
+
+    // Render loop
+    const render = (time: number) => {
+      if (!isVisible) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
+      const elapsed = time - lastDrawTime;
+      if (elapsed < frameInterval) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastDrawTime = time - (elapsed % frameInterval);
+
+      draw();
 
       // If reduced motion is requested, render just one static frame and stop loop
       if (isReducedMotion) {

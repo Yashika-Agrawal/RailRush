@@ -39,7 +39,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pulse {
+  :root .animate-pulse {
     animation: none;
   }
 }

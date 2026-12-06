@@ -10,7 +10,7 @@ import {
 } from './design/components/ui';
 
 export const App: React.FC = () => {
-  const { theme, toggleTheme, calmMode, toggleCalmMode } = useTheme();
+  const { theme, toggleTheme, calmMode, isSystemCalm, toggleCalmMode } = useTheme();
   const [btnLoading, setBtnLoading] = useState(false);
 
   return (
@@ -32,9 +32,10 @@ export const App: React.FC = () => {
             size="sm"
             variant="secondary"
             onClick={toggleCalmMode}
+            disabled={isSystemCalm}
             title="Toggle Reduced Motion & Ambient Animation"
           >
-            Calm Mode: {calmMode ? 'ON' : 'OFF'}
+            Calm Mode: {isSystemCalm ? 'ON (system)' : calmMode ? 'ON' : 'OFF'}
           </Button>
 
           <Button
