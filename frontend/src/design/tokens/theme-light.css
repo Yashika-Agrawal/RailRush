@@ -39,8 +39,8 @@
   --shadow-inner-highlight: none;
 
   /* Canvas background treatment (Light) */
-  --bg-line: rgba(11, 114, 133, 0.14);
-  --bg-node: rgba(11, 114, 133, 0.30);
+  --bg-line: rgba(11, 114, 133, 0.16);
+  --bg-node: rgba(11, 114, 133, 0.38);
   --bg-train: rgba(169, 74, 36, 0.55);
   --bg-opacity-default: 1;
   --bg-opacity-dense: 0.6;

@@ -138,7 +138,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
     let tokens = readThemeTokens();
 
     // Generate station nodes over 1.1x width (-5% to 105%) and 1.3x height (-15% to 115%)
-    const cols = 4;
+    const cols = isMobile ? 3 : 4;
     const rows = Math.max(1, Math.ceil(nodeCount / cols));
     const nodes: StationNode[] = [];
     const stationNames = [
@@ -308,16 +308,16 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
           }
 
           train.trail.push({ progress: train.progress, alpha: 1 });
-          if (train.trail.length > 8) train.trail.shift();
+          if (train.trail.length > 14) train.trail.shift();
 
           // Render train trail using the same polyline helper
           train.trail.forEach((point) => {
-            point.alpha *= 0.85;
+            point.alpha *= 0.88;
             const pt = pointOnLine(line, point.progress);
             ctx.fillStyle = trainColor;
-            ctx.globalAlpha = point.alpha * 0.45 * opacity;
+            ctx.globalAlpha = point.alpha * 0.5 * opacity;
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 2 * dpr, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y, 2.2 * dpr, 0, Math.PI * 2);
             ctx.fill();
           });
 
@@ -326,7 +326,7 @@ export const RouteNetwork: React.FC<{ density?: 'default' | 'dense' }> = ({
           ctx.globalAlpha = opacity;
           ctx.fillStyle = trainColor;
           ctx.beginPath();
-          ctx.arc(head.x, head.y, 2.5 * dpr, 0, Math.PI * 2);
+          ctx.arc(head.x, head.y, 3 * dpr, 0, Math.PI * 2);
           ctx.fill();
         });
       }

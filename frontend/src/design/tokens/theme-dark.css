@@ -40,8 +40,8 @@
   --shadow-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   /* Canvas background treatment (Dark) */
-  --bg-line: rgba(45, 185, 206, 0.12);
-  --bg-node: rgba(82, 202, 219, 0.35);
+  --bg-line: rgba(45, 185, 206, 0.18);
+  --bg-node: rgba(82, 202, 219, 0.50);
   --bg-train: rgba(241, 231, 207, 0.80);
   --bg-opacity-default: 1;
   --bg-opacity-dense: 0.6;
