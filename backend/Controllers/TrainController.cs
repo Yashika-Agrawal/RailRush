@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.ObjectPool;
 using RailRush.Api.Data;
+using RailRush.Api.Models;
 
 namespace RailRush.Api.Controllers;
 
@@ -34,8 +35,13 @@ public class TrainController : ControllerBase
         }
         //find if train stops at these stations
         // we need to find one train whcih have both from and to stations
-
-        return Ok(new { fromStation, toStation });
+        var trains = (from t1 in _db.TrainStops
+                      join t2 in _db.TrainStops
+                      on t1.TrainId equals t2.TrainId
+                      where t1.StationId == fromStation.Id && t2.StationId == toStation.Id
+                      && t1.Sequence < t2.Sequence
+                      select new { t1.TrainId, t1.DepartureTime, t1.DepartureDateOffset, t2.ArrivalTime, t2.ArrivalDateOffset }).ToList();
+        return Ok(trains);
 
     }
 }
