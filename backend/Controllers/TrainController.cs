@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using RailRush.Api.Data;
-using RailRush.Api.Models;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace RailRush.Api.Controllers;
 
