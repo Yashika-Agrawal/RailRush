@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RailRush.Api.Data;
+using RailRush.Api.Models;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace RailRush.Api.Controllers;
 
@@ -72,5 +74,10 @@ public class TrainController : ControllerBase
                                }).ToList();
 
         return Ok(availableTrains);
+    }
+    [HttpGet("{code}/schedule")]
+    public IActionResult GetSchedule([FromRoute] string code)
+    {
+
     }
 }
