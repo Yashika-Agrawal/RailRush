@@ -78,6 +78,30 @@ public class TrainController : ControllerBase
     [HttpGet("{code}/schedule")]
     public IActionResult GetSchedule([FromRoute] string code)
     {
-
+        if (string.IsNullOrEmpty(code))
+        {
+            return BadRequest("code is invalid");
+        }
+        var train = _db.Trains.FirstOrDefault(t => t.Code == code);
+        if (train is null)
+        {
+            return BadRequest("train does not exist");
+        }
+        var stopsList = _db.TrainStops.Where(t => t.TrainId == train.Id).ToList();
+        var stationList = from stop in stopsList
+                          join station in _db.Stations
+                          on stop.StationId equals station.Id
+                          orderby stop.Sequence
+                          select new
+                          {
+                              station.Code,
+                              station.Name,
+                              stop.ArrivalTime,
+                              stop.DepartureTime,
+                              stop.Sequence,
+                              stop.ArrivalDateOffset,
+                              stop.DepartureDateOffset
+                          };
+        return Ok(stationList);
     }
 }
