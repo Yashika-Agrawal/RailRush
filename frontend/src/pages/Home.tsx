@@ -1,20 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState} from 'react';
 import { Button, Card, Input } from '../design/components/ui';
 
 export const Home: React.FC = () => {
+  interface TrainResult {
+  code: string;
+  name: string;
+  departureTime: string;
+  arrivalTime: string;
+}
   const [from, setFrom] = useState('MMCT');
   const [to, setTo] = useState('NDLS');
-  const [date, setDate] = useState('2026-12-08');
+  const [date, setDate] = useState('2026-12-09');
   const [travelClass, setTravelClass] = useState('3A');
+  const [trains, setTrains] = useState<TrainResult[]>([]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-  };
-useEffect(() => {
-  fetch("https://localhost:7130/api/station")
-    .then((res) => res.json())
-    .then((data) => console.log("Stations from .NET:", data));
-}, []);
+    const res=  await fetch(`https://localhost:7130/api/train/search?from=${from}&to=${to}&date=${date}`);
+    const data = await res.json();
+    setTrains(data);
+  }
+      
+
   return (
     <div className="space-y-space-8">
       <section className="space-y-space-2 max-w-[720px]">
@@ -78,6 +85,13 @@ useEffect(() => {
           </div>
         </form>
       </Card>
+
+      {trains.map((train) => (
+      <Card key={train.code} className="max-w-3xl">
+        <p className="font-bold">{train.code} — {train.name}</p>
+        <p>{train.departureTime} → {train.arrivalTime}</p>
+      </Card>
+    ))}
     </div>
   );
 };
