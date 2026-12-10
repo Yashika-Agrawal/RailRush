@@ -16,6 +16,10 @@ public class StationController : ControllerBase
     [HttpGet]
     public IActionResult GetStations([FromQuery] string? stationName)
     {
+        if (string.IsNullOrWhiteSpace(stationName))
+        {
+            return Ok(_db.Stations.ToList());
+        }
         var stations = _db.Stations.Where(s => s.Code.ToLower() == stationName.ToLower()).ToList();
         return Ok(stations);
     }

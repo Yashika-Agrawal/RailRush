@@ -23,12 +23,11 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
+app.UseCors("AllowFrontend");
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.UseCors("AllowFrontend");
 app.MapControllers();
 
 app.Run();

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Card, Input } from '../design/components/ui';
 
 export const Home: React.FC = () => {
@@ -10,7 +10,11 @@ export const Home: React.FC = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
   };
-
+useEffect(() => {
+  fetch("https://localhost:7130/api/station")
+    .then((res) => res.json())
+    .then((data) => console.log("Stations from .NET:", data));
+}, []);
   return (
     <div className="space-y-space-8">
       <section className="space-y-space-2 max-w-[720px]">
