@@ -15,13 +15,16 @@ public class TrainController : ControllerBase
     [HttpGet("search")]
     public IActionResult Search([FromQuery] string from, [FromQuery] string to, [FromQuery] DateOnly date)
     {
-        if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to))
+        if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
         {
             return BadRequest("Bad Request");
         }
 
-        var fromStation = _db.Stations.FirstOrDefault(s => s.Code == from);
-        var toStation = _db.Stations.FirstOrDefault(s => s.Code == to);
+        var normalizedFrom = from.Trim().ToLower();
+        var normalizedTo = to.Trim().ToLower();
+
+        var fromStation = _db.Stations.FirstOrDefault(s => s.Code.ToLower() == normalizedFrom);
+        var toStation = _db.Stations.FirstOrDefault(s => s.Code.ToLower() == normalizedTo);
 
         if (fromStation == null || toStation == null)
         {

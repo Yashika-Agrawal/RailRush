@@ -1,27 +1,53 @@
-import React, { useState} from 'react';
+import React, { useState } from 'react';
 import { Button, Card, Input } from '../design/components/ui';
 
 export const Home: React.FC = () => {
-  interface TrainResult {
-  code: string;
-  name: string;
-  departureTime: string;
-  arrivalTime: string;
-}
-  const [from, setFrom] = useState('MMCT');
-  const [to, setTo] = useState('NDLS');
-  const [date, setDate] = useState('2026-12-09');
-  const [travelClass, setTravelClass] = useState('3A');
-  const [trains, setTrains] = useState<TrainResult[]>([]);
+  const [values, setValues] = useState({ from: '', to: '', date: '', class: '3A' });
+  const [errors, setErrors]=useState({ from: '', to: '', date: '', class: '' });
+  const [submitted, setSubmitted]=useState(false);
+  const handleFormChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
+  };
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleValidate = (value: typeof values) => {
+    const nextErrors = { from: '', to: '', date: '', class: '' };
+
+    if (!value.from.trim()) {
+      nextErrors.from = 'Origin station is required';
+    }
+    if (!value.to.trim()) {
+      nextErrors.to = 'Destination station is required';
+    }
+    if (!value.date.trim()) {
+      nextErrors.date = 'Travel date is required';
+    }
+    if (!value.class.trim()) {
+      nextErrors.class = 'Travel class is required';
+    }
+
+    return nextErrors;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const res=  await fetch(`https://localhost:7130/api/train/search?from=${from}&to=${to}&date=${date}`);
-    const data = await res.json();
-    setTrains(data);
-  }
-      
+    const nextErrors = handleValidate(values);
+    setErrors(nextErrors);
 
+    const hasErrors = Object.values(nextErrors).some(Boolean);
+    if (hasErrors) {
+      setSubmitted(false);
+      return;
+    }
+
+    setSubmitted(true);
+    console.log('Submitting search:', values);
+    const data= await fetch(`https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`);
+    console.log(data);
+  };
   return (
     <div className="space-y-space-8">
       <section className="space-y-space-2 max-w-[720px]">
@@ -34,28 +60,31 @@ export const Home: React.FC = () => {
       </section>
 
       <Card className="max-w-3xl">
-        <form onSubmit={handleSearch} className="space-y-space-6">
+        <form className="space-y-space-6" onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-4">
             <Input
               label="From"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
+              name="from"
               placeholder="Origin station"
-              isDataMono
+              value={values.from}
+              onChange={handleFormChange}
+              error={errors.from}
             />
             <Input
               label="To"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
+              name="to"
               placeholder="Destination station"
-              isDataMono
+              value={values.to}
+              onChange={handleFormChange}
+              error={errors.to}
             />
             <Input
               label="Date"
+              name="date"
               type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              isDataMono
+              value={values.date}
+              onChange={handleFormChange}
+              error={errors.date}
             />
             <div className="flex flex-col gap-1 w-full">
               <label
@@ -66,8 +95,9 @@ export const Home: React.FC = () => {
               </label>
               <select
                 id="home-class-select"
-                value={travelClass}
-                onChange={(e) => setTravelClass(e.target.value)}
+                name="class"
+                value={values.class}
+                onChange={handleFormChange}
                 className="h-[44px] w-full px-space-3 bg-surface-1 text-text border border-border-strong rounded-sm text-sm transition-all duration-fast focus:outline-none focus:border-action focus:ring-1 focus:ring-action"
               >
                 <option value="1A">1A · First AC</option>
@@ -79,19 +109,17 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="flex items-center justify-end gap-space-3 pt-space-2 border-t border-border/50">
+            {submitted && (
+              <p className="text-xs text-text-2 mr-auto">
+                Ready to search {values.from} → {values.to} on {values.date} ({values.class})
+              </p>
+            )}
             <Button type="submit" variant="primary">
               Search Trains
             </Button>
           </div>
         </form>
       </Card>
-
-      {trains.map((train) => (
-      <Card key={train.code} className="max-w-3xl">
-        <p className="font-bold">{train.code} — {train.name}</p>
-        <p>{train.departureTime} → {train.arrivalTime}</p>
-      </Card>
-    ))}
     </div>
   );
 };
