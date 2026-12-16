@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Input, StationPicker } from '../design/components/ui';
+import { Button, Card, Input, RouteTimeline, StationPicker } from '../design/components/ui';
 
 interface Station {
   id: string;
@@ -16,6 +16,16 @@ interface TrainResult {
   arrivalDateOffset: number | null;
 }
 
+interface ScheduleStop {
+  code: string;
+  name: string;
+  arrivalTime: string | null;
+  departureTime: string | null;
+  sequence: number;
+  arrivalDateOffset: number | null;
+  departureDateOffset: number | null;
+}
+
 export const Home: React.FC = () => {
   const [values, setValues] = useState({ from: '', to: '', date: '', class: '3A' });
   const [errors, setErrors]=useState({ from: '', to: '', date: '', class: '' });
@@ -24,6 +34,10 @@ export const Home: React.FC = () => {
   const [stations, setStations] = useState<Station[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string>('');
+  const [selectedTrainCode, setSelectedTrainCode] = useState<string | null>(null);
+  const [scheduleStops, setScheduleStops] = useState<ScheduleStop[]>([]);
+  const [isLoadingSchedule, setIsLoadingSchedule] = useState(false);
+  const [scheduleError, setScheduleError] = useState('');
 
   useEffect(() => {
     const loadStations = async () => {
@@ -90,6 +104,9 @@ export const Home: React.FC = () => {
     setIsLoading(true);
     setApiError('');
     setTrains([]);
+    setSelectedTrainCode(null);
+    setScheduleStops([]);
+    setScheduleError('');
     try {
       const res = await fetch(
         `https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`
@@ -105,6 +122,33 @@ export const Home: React.FC = () => {
       setApiError('Unable to reach the server. Please try again.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleViewSchedule = async (trainCode: string) => {
+    if (selectedTrainCode === trainCode) {
+      setSelectedTrainCode(null);
+      return;
+    }
+
+    setSelectedTrainCode(trainCode);
+    setIsLoadingSchedule(true);
+    setScheduleError('');
+    setScheduleStops([]);
+
+    try {
+      const res = await fetch(`https://localhost:7130/api/train/${trainCode}/schedule`);
+      if (!res.ok) {
+        const errorText = await res.text();
+        setScheduleError(errorText || 'Failed to load schedule.');
+        return;
+      }
+      const data: ScheduleStop[] = await res.json();
+      setScheduleStops(data);
+    } catch {
+      setScheduleError('Unable to reach the server. Please try again.');
+    } finally {
+      setIsLoadingSchedule(false);
     }
   };
   return (
@@ -210,16 +254,51 @@ export const Home: React.FC = () => {
       )}
       {!isLoading && !apiError && trains.length > 0 && (
         <div className="space-y-space-4">
-          {trains.map((train) => (
-            <Card key={train.code} className="max-w-3xl">
-              <p className="font-bold">
-                {train.code} — {train.name}
-              </p>
-              <p className="text-sm text-text-2">
-                {train.departureTime} → {train.arrivalTime}
-              </p>
-            </Card>
-          ))}
+          {trains.map((train) => {
+            const isExpanded = selectedTrainCode === train.code;
+            return (
+              <Card key={train.code} className="max-w-3xl space-y-space-4">
+                <div className="flex items-center justify-between gap-space-4">
+                  <div>
+                    <p className="font-bold">
+                      {train.code} — {train.name}
+                    </p>
+                    <p className="text-sm text-text-2">
+                      {train.departureTime} → {train.arrivalTime}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => handleViewSchedule(train.code)}
+                  >
+                    {isExpanded ? 'Hide Schedule' : 'View Schedule'}
+                  </Button>
+                </div>
+
+                {isExpanded && (
+                  <div className="pt-space-3 border-t border-border/50">
+                    {isLoadingSchedule && (
+                      <p className="text-sm text-text-2">Loading schedule...</p>
+                    )}
+                    {!isLoadingSchedule && scheduleError && (
+                      <p className="text-sm text-error font-medium">{scheduleError}</p>
+                    )}
+                    {!isLoadingSchedule && !scheduleError && scheduleStops.length > 0 && (
+                      <RouteTimeline
+                        stops={scheduleStops.map((stop) => ({
+                          code: stop.code,
+                          name: stop.name,
+                          time: stop.departureTime ?? stop.arrivalTime ?? '--:--',
+                          dayOffset: stop.departureDateOffset ?? stop.arrivalDateOffset ?? 0,
+                        }))}
+                      />
+                    )}
+                  </div>
+                )}
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
