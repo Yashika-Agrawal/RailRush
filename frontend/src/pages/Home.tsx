@@ -45,8 +45,8 @@ export const Home: React.FC = () => {
 
     setSubmitted(true);
     console.log('Submitting search:', values);
-    const data= await fetch(`https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`);
-    console.log(data);
+    const res= await fetch(`https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`);
+    console.log(res);
   };
   return (
     <div className="space-y-space-8">
