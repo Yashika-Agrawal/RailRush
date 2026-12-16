@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Card, Input, StationPicker } from '../design/components/ui';
 
 interface Station {
+  id: string;
   code: string;
   name: string;
 }
@@ -22,12 +23,17 @@ export const Home: React.FC = () => {
   const [trains, setTrains] = useState<TrainResult[]>([]);
   const [stations, setStations] = useState<Station[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState<string>('');
 
   useEffect(() => {
     const loadStations = async () => {
       try {
         const res = await fetch('https://localhost:7130/api/station');
-        if (!res.ok) return;
+        if (!res.ok) {
+          const errorText=await res.text();
+          setApiError(errorText);
+          return;
+        }
         const data: Station[] = await res.json();
         setStations(data);
       } catch (err) {
@@ -38,7 +44,7 @@ export const Home: React.FC = () => {
     loadStations();
   }, []);
 
-  const handleStationSelect = (field: 'from' | 'to', station: Station) => {
+  const handleStationSelect = (field: 'from' | 'to', station: { code: string }) => {
     setValues((prev) => ({ ...prev, [field]: station.code }));
     setErrors((prev) => ({ ...prev, [field]: '' }));
   };
@@ -82,17 +88,21 @@ export const Home: React.FC = () => {
 
     setSubmitted(true);
     setIsLoading(true);
+    setApiError('');
+    setTrains([]);
     try {
       const res = await fetch(
         `https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`
       );
       if (!res.ok) {
         const errorText = await res.text();
-        console.log('error', errorText);
+        setApiError(errorText || 'Failed to search trains.');
         return;
       }
       const data: TrainResult[] = await res.json();
       setTrains(data);
+    } catch {
+      setApiError('Unable to reach the server. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -186,7 +196,19 @@ export const Home: React.FC = () => {
           <p className="text-sm text-text-2">Searching for trains...</p>
         </Card>
       )}
-      {!isLoading && trains.length > 0 && (
+      {!isLoading && apiError && (
+        <Card className="max-w-3xl border-error">
+          <p className="text-sm text-error font-medium">{apiError}</p>
+        </Card>
+      )}
+      {!isLoading && !apiError && submitted && trains.length === 0 && (
+        <Card className="max-w-3xl">
+          <p className="text-sm text-text-2">
+            No trains found for this route and date.
+          </p>
+        </Card>
+      )}
+      {!isLoading && !apiError && trains.length > 0 && (
         <div className="space-y-space-4">
           {trains.map((train) => (
             <Card key={train.code} className="max-w-3xl">
