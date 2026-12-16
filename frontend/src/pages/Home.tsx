@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
 import { Button, Card, Input } from '../design/components/ui';
 
+interface TrainResult {
+  code: string;
+  name: string;
+  departureTime: string;
+  arrivalTime: string;
+  departureDateOffset: number | null;
+  arrivalDateOffset: number | null;
+}
+
 export const Home: React.FC = () => {
   const [values, setValues] = useState({ from: '', to: '', date: '', class: '3A' });
   const [errors, setErrors]=useState({ from: '', to: '', date: '', class: '' });
   const [submitted, setSubmitted]=useState(false);
+  const [trains, setTrains]=useState<TrainResult[]>([]);
   const handleFormChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -45,8 +55,16 @@ export const Home: React.FC = () => {
 
     setSubmitted(true);
     console.log('Submitting search:', values);
-    const res= await fetch(`https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`);
-    console.log(res);
+    const res = await fetch(
+      `https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`
+    );
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.log('error', errorText);
+      return;
+    }
+    const data: TrainResult[] = await res.json();
+    setTrains(data);
   };
   return (
     <div className="space-y-space-8">
@@ -120,6 +138,20 @@ export const Home: React.FC = () => {
           </div>
         </form>
       </Card>
+      {trains.length > 0 && (
+        <div className="space-y-space-4">
+          {trains.map((train) => (
+            <Card key={train.code} className="max-w-3xl">
+              <p className="font-bold">
+                {train.code} — {train.name}
+              </p>
+              <p className="text-sm text-text-2">
+                {train.departureTime} → {train.arrivalTime}
+              </p>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
