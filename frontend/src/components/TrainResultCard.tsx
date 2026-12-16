@@ -1,0 +1,73 @@
+import React, { useState } from 'react';
+import { Button, Card, RouteTimeline } from '../design/components/ui';
+import { apiFetchJson } from '../lib/api';
+import type { ScheduleStop, TrainResult } from '../types/train';
+
+interface TrainResultCardProps {
+  train: TrainResult;
+}
+
+export const TrainResultCard: React.FC<TrainResultCardProps> = ({ train }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [stops, setStops] = useState<ScheduleStop[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleToggleSchedule = async () => {
+    if (isExpanded) {
+      setIsExpanded(false);
+      return;
+    }
+
+    setIsExpanded(true);
+    if (stops.length > 0) return;
+
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await apiFetchJson<ScheduleStop[]>(`/api/train/${train.code}/schedule`);
+      setStops(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load schedule.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Card className="max-w-3xl space-y-space-4">
+      <div className="flex items-center justify-between gap-space-4">
+        <div>
+          <p className="font-bold">
+            {train.code} — {train.name}
+          </p>
+          <p className="text-sm text-text-2">
+            {train.departureTime} → {train.arrivalTime}
+          </p>
+        </div>
+        <Button type="button" variant="secondary" onClick={handleToggleSchedule}>
+          {isExpanded ? 'Hide Schedule' : 'View Schedule'}
+        </Button>
+      </div>
+
+      {isExpanded && (
+        <div className="pt-space-3 border-t border-border/50">
+          {isLoading && <p className="text-sm text-text-2">Loading schedule...</p>}
+          {!isLoading && error && (
+            <p className="text-sm text-error font-medium">{error}</p>
+          )}
+          {!isLoading && !error && stops.length > 0 && (
+            <RouteTimeline
+              stops={stops.map((stop) => ({
+                code: stop.code,
+                name: stop.name,
+                time: stop.departureTime ?? stop.arrivalTime ?? '--:--',
+                dayOffset: stop.departureDateOffset ?? stop.arrivalDateOffset ?? 0,
+              }))}
+            />
+          )}
+        </div>
+      )}
+    </Card>
+  );
+};
