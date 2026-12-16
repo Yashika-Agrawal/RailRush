@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
-import { Button, Card, Input } from '../design/components/ui';
+import React, { useEffect, useState } from 'react';
+import { Button, Card, Input, StationPicker } from '../design/components/ui';
+
+interface Station {
+  code: string;
+  name: string;
+}
 
 interface TrainResult {
   code: string;
@@ -14,7 +19,29 @@ export const Home: React.FC = () => {
   const [values, setValues] = useState({ from: '', to: '', date: '', class: '3A' });
   const [errors, setErrors]=useState({ from: '', to: '', date: '', class: '' });
   const [submitted, setSubmitted]=useState(false);
-  const [trains, setTrains]=useState<TrainResult[]>([]);
+  const [trains, setTrains] = useState<TrainResult[]>([]);
+  const [stations, setStations] = useState<Station[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const loadStations = async () => {
+      try {
+        const res = await fetch('https://localhost:7130/api/station');
+        if (!res.ok) return;
+        const data: Station[] = await res.json();
+        setStations(data);
+      } catch (err) {
+        console.error('Failed to load stations:', err);
+      }
+    };
+
+    loadStations();
+  }, []);
+
+  const handleStationSelect = (field: 'from' | 'to', station: Station) => {
+    setValues((prev) => ({ ...prev, [field]: station.code }));
+    setErrors((prev) => ({ ...prev, [field]: '' }));
+  };
   const handleFormChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -54,17 +81,21 @@ export const Home: React.FC = () => {
     }
 
     setSubmitted(true);
-    console.log('Submitting search:', values);
-    const res = await fetch(
-      `https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`
-    );
-    if (!res.ok) {
-      const errorText = await res.text();
-      console.log('error', errorText);
-      return;
+    setIsLoading(true);
+    try {
+      const res = await fetch(
+        `https://localhost:7130/api/train/search?from=${values.from}&to=${values.to}&date=${values.date}`
+      );
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.log('error', errorText);
+        return;
+      }
+      const data: TrainResult[] = await res.json();
+      setTrains(data);
+    } finally {
+      setIsLoading(false);
     }
-    const data: TrainResult[] = await res.json();
-    setTrains(data);
   };
   return (
     <div className="space-y-space-8">
@@ -80,22 +111,34 @@ export const Home: React.FC = () => {
       <Card className="max-w-3xl">
         <form className="space-y-space-6" onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-4">
-            <Input
-              label="From"
-              name="from"
-              placeholder="Origin station"
-              value={values.from}
-              onChange={handleFormChange}
-              error={errors.from}
-            />
-            <Input
-              label="To"
-              name="to"
-              placeholder="Destination station"
-              value={values.to}
-              onChange={handleFormChange}
-              error={errors.to}
-            />
+            <div className="flex flex-col gap-1 w-full">
+              <StationPicker
+                label="From"
+                stations={stations}
+                value={values.from}
+                onChange={(station) => handleStationSelect('from', station)}
+                placeholder="Origin station"
+              />
+              {errors.from && (
+                <p className="text-xs text-error font-medium flex items-center gap-1 mt-0.5">
+                  <span>•</span> {errors.from}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1 w-full">
+              <StationPicker
+                label="To"
+                stations={stations}
+                value={values.to}
+                onChange={(station) => handleStationSelect('to', station)}
+                placeholder="Destination station"
+              />
+              {errors.to && (
+                <p className="text-xs text-error font-medium flex items-center gap-1 mt-0.5">
+                  <span>•</span> {errors.to}
+                </p>
+              )}
+            </div>
             <Input
               label="Date"
               name="date"
@@ -132,13 +175,18 @@ export const Home: React.FC = () => {
                 Ready to search {values.from} → {values.to} on {values.date} ({values.class})
               </p>
             )}
-            <Button type="submit" variant="primary">
-              Search Trains
+            <Button type="submit" variant="primary" disabled={isLoading}>
+              {isLoading ? 'Searching...' : 'Search Trains'}
             </Button>
           </div>
         </form>
       </Card>
-      {trains.length > 0 && (
+      {isLoading && (
+        <Card className="max-w-3xl">
+          <p className="text-sm text-text-2">Searching for trains...</p>
+        </Card>
+      )}
+      {!isLoading && trains.length > 0 && (
         <div className="space-y-space-4">
           {trains.map((train) => (
             <Card key={train.code} className="max-w-3xl">
