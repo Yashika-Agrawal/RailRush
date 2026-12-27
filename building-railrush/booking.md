@@ -41,4 +41,7 @@ now after having ui, and seeding data, we will create a booking endpoint to book
 
 to test our apis we need swagger so we dont have to connect to frontend to test them, install swashbuckle swagger ui , it will come in railrush.api.csproj as project reference, use swagger ui in program.cs, 
 
+to debug it, don't run it with dotnet run it willl ignore breakpoints and directly execute, instead run run and debug or cmd + shift + y, in debug console you can type any variable btw breakpoints to inspect variables.
+
+
 
