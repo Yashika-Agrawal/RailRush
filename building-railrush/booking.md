@@ -37,5 +37,8 @@ now we need to seed data for physical things like coaches, seats, which are perm
 
 created a seed function inside dbseeder, now in startup file we want db access( app db context ) we ask Dependency injection to gvie us appdbcontext instance. now we create a scope for appdbcontext, means it will run when application starts, we create temporary scope for its lifetime. also we dispose this scope when done. we call dbseeder seeder method to seed the data with the db we got.
 
+now after having ui, and seeding data, we will create a booking endpoint to book btw two stations and on given journey date provided by user. create a controller ( endpoint ), now we need data from request body from frontend, if we send full booking table db details it contains extra fields like createdat , so we create a dto which will have fields only which our api needs from frontend or only fields we want to give to user.
+
+to test our apis we need swagger so we dont have to connect to frontend to test them, install swashbuckle swagger ui , it will come in railrush.api.csproj as project reference, use swagger ui in program.cs, 
 
 

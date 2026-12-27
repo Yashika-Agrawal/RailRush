@@ -28,6 +28,10 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "RailRush API v1");
+    });
 }
 app.UseCors("AllowFrontend");
 app.UseHttpsRedirection();
