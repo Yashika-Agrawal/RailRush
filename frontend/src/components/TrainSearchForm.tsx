@@ -110,6 +110,7 @@ export const TrainSearchForm: React.FC<TrainSearchFormProps> = ({
               onChange={handleFieldChange}
               className="h-[44px] w-full px-space-3 bg-surface-1 text-text border border-border-strong rounded-sm text-sm transition-all duration-fast focus:outline-none focus:border-action focus:ring-1 focus:ring-action"
             >
+              <option value="1A">All Classes</option>
               <option value="1A">1A · First AC</option>
               <option value="2A">2A · AC 2 Tier</option>
               <option value="3A">3A · AC 3 Tier</option>
