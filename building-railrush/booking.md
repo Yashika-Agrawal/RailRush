@@ -26,5 +26,15 @@ modelBuilder.Entity<Seat>()
 modelBuilder.Entity<Booking>()
     .HasIndex(b => b.Pnr).IsUnique();
 ```
+now that ef core know how to create table based on models, we run migration to create actual table.
+
+````
+dotnet ef migrations add AddBookingTables
+dotnet ef database update
+````
+
+now we need to seed data for physical things like coaches, seats, which are permananent and already present in db. we will be use idempotent db seeder startup which will check if coaches are not present then only seed coaches so it dont crash or add duplicate rows.
+
+created a seed function inside dbseeder, now in startup file we want db access( app db context ) we ask Dependency injection to gvie us appdbcontext instance. now we create a scope for appdbcontext, means it will run when application starts, we create temporary scope for its lifetime. also we dispose this scope when done. we call dbseeder seeder method to seed the data with the db we got.
 
 
