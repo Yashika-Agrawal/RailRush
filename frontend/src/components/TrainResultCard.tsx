@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Card, RouteTimeline } from '../design/components/ui';
+import { BookingForm } from './BookingForm';
 import { apiFetchJson } from '../lib/api';
 import type { ScheduleStop, TrainResult } from '../types/train';
 
@@ -12,6 +13,7 @@ export const TrainResultCard: React.FC<TrainResultCardProps> = ({ train }) => {
   const [stops, setStops] = useState<ScheduleStop[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   const handleToggleSchedule = async () => {
     if (isExpanded) {
@@ -45,10 +47,21 @@ export const TrainResultCard: React.FC<TrainResultCardProps> = ({ train }) => {
             {train.departureTime} → {train.arrivalTime}
           </p>
         </div>
-        <Button type="button" variant="secondary" onClick={handleToggleSchedule}>
-          {isExpanded ? 'Hide Schedule' : 'View Schedule'}
-        </Button>
+        <div className="flex items-center gap-space-2">
+          <Button type="button" variant="secondary" onClick={handleToggleSchedule}>
+            {isExpanded ? 'Hide Schedule' : 'View Schedule'}
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => setIsBookingOpen((prev) => !prev)}
+          >
+            {isBookingOpen ? 'Cancel' : 'Book Now'}
+          </Button>
+        </div>
       </div>
+
+      {isBookingOpen && <BookingForm />}
 
       {isExpanded && (
         <div className="pt-space-3 border-t border-border/50">
