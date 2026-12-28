@@ -43,5 +43,9 @@ to test our apis we need swagger so we dont have to connect to frontend to test 
 
 to debug it, don't run it with dotnet run it willl ignore breakpoints and directly execute, instead run run and debug or cmd + shift + y, in debug console you can type any variable btw breakpoints to inspect variables.
 
+now to implement the create booking endpoint, first get the db from DI from appdbcontext, validate the request dto fields, find total seats for the given train and class, filter out booked seats by checking passenger boooking seats. Now create a new instance of Booking object with the new details ( pnr, status...). - Create a new instance of entity when we need to add a new record in DB. Add the new booking object in Booking table and save changes async.
+
+
+
 
 
