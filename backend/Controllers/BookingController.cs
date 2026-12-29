@@ -71,6 +71,29 @@ public class BookingController : ControllerBase
             Status = BookingStatus.Confirmed
         };
         _db.Bookings.Add(booking);
+        foreach (var passenger in bookingRequest.Passengers)
+        {
+            var newPassenger = new Passenger
+            {
+                Id = Guid.NewGuid(),
+                Name = passenger.Name,
+                Age = passenger.Age,
+                Gender = passenger.Gender,
+            };
+            _db.Passengers.Add(newPassenger);
+            int index = Random.Shared.Next(availableSeats.Count);
+            var seat = availableSeats[index];
+            availableSeats.RemoveAt(index);
+            var newPassengerBooking = new PassengerBooking
+            {
+                Id = Guid.NewGuid(),
+                PassengerId = newPassenger.Id,
+                BookingId = booking.Id,
+                SeatId = seat.Id,
+            };
+            _db.PassengerBookings.Add(newPassengerBooking);
+        }
+
         await _db.SaveChangesAsync();
         return Ok(booking);
     }
