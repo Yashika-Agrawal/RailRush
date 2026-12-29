@@ -71,6 +71,7 @@ public class BookingController : ControllerBase
             Status = BookingStatus.Confirmed
         };
         _db.Bookings.Add(booking);
+        var passengerResponses = new List<PassengerBookingResponseDto>();
         foreach (var passenger in bookingRequest.Passengers)
         {
             var newPassenger = new Passenger
@@ -91,10 +92,32 @@ public class BookingController : ControllerBase
                 BookingId = booking.Id,
                 SeatId = seat.Id,
             };
+            var coachNumber = coaches.First(c => c.Id == seat.CoachId).CoachNumber;
+            var passengerDetails = new PassengerBookingResponseDto
+            {
+                Name = newPassenger.Name,
+                Age = newPassenger.Age,
+                Gender = newPassenger.Gender,
+                CoachNumber = coachNumber,
+                SeatNumber = seat.SeatNumber.ToString(),
+            };
+            passengerResponses.Add(passengerDetails);
             _db.PassengerBookings.Add(newPassengerBooking);
         }
 
         await _db.SaveChangesAsync();
-        return Ok(booking);
+        var bookedTicket = new BookingResponseDto
+        {
+            Pnr = booking.Pnr,
+            TrainName = train.Name,
+            TrainCode = train.Code,
+            JourneyDate = booking.JourneyDate,
+            SourceStationName = fromStation.Name,
+            DestinationStationName = toStation.Name,
+            TravelClass = bookingRequest.TravelClass,
+            Status = booking.Status.ToString(),
+            Passengers = passengerResponses
+        };
+        return Ok(bookedTicket);
     }
 }
