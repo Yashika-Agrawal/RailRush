@@ -10,114 +10,137 @@ namespace RailRush.Api.Controllers;
 public class BookingController : ControllerBase
 {
     private readonly AppDbContext _db;
+
     public BookingController(AppDbContext db)
     {
         _db = db;
     }
+
     [HttpPost]
-    public async Task<IActionResult> CreateBooking([FromBody] BookingRequestDto bookingRequest)
+    public async Task<IActionResult> CreateBooking([FromBody] BookingRequestDto request)
     {
-        //check if passengers are present
-        if (bookingRequest.Passengers.Count == 0 || bookingRequest.Passengers.Count > 6)
+        // 1. Validate request inputs
+        if (request.Passengers.Count == 0 || request.Passengers.Count > 6)
         {
             return BadRequest("Passengers count should be between 1 and 6.");
         }
-        //check if train is present
-        if (string.IsNullOrEmpty(bookingRequest.TrainCode.Trim()) || string.IsNullOrEmpty(bookingRequest.From.Trim()) || string.IsNullOrEmpty(bookingRequest.To.Trim()))
+
+        if (string.IsNullOrWhiteSpace(request.TrainCode)
+            || string.IsNullOrWhiteSpace(request.From)
+            || string.IsNullOrWhiteSpace(request.To))
         {
-            return BadRequest("Train code,From and To are required.");
+            return BadRequest("Train code, From, and To are required.");
         }
-        //find all available seats
-        var train = _db.Trains.FirstOrDefault(t => t.Code == bookingRequest.TrainCode);
+
+        // 2. Look up train and stations first (fail fast before querying seats)
+        var train = _db.Trains.FirstOrDefault(t => t.Code == request.TrainCode.Trim());
         if (train == null)
         {
-            return BadRequest("train is not available.");
+            return BadRequest("Train is not available.");
         }
-        var coaches = _db.Coaches.Where(c => c.Class == bookingRequest.TravelClass && c.TrainId == train.Id).ToList();
-        var totalSeats = new List<Seat>();
+
+        var sourceStation = _db.Stations.FirstOrDefault(
+            st => st.Code.ToLower() == request.From.Trim().ToLower());
+        var destinationStation = _db.Stations.FirstOrDefault(
+            st => st.Code.ToLower() == request.To.Trim().ToLower());
+
+        if (sourceStation == null || destinationStation == null)
+        {
+            return BadRequest("Station does not exist.");
+        }
+
+        // 3. Find available seats for the requested train, class, and date
+        var coaches = _db.Coaches
+            .Where(c => c.Class == request.TravelClass && c.TrainId == train.Id)
+            .ToList();
+
+        var allSeats = new List<Seat>();
         foreach (var coach in coaches)
         {
             var coachSeats = _db.Seats.Where(s => s.CoachId == coach.Id).ToList();
-            totalSeats.AddRange(coachSeats);
+            allSeats.AddRange(coachSeats);
         }
-        //find available seats from total seats
+
         var bookedSeatIds = _db.PassengerBookings
             .Where(pb => pb.Booking.TrainId == train.Id
-                && pb.Booking.JourneyDate == bookingRequest.JourneyDate
+                && pb.Booking.JourneyDate == request.JourneyDate
                 && pb.Booking.Status != BookingStatus.Cancelled)
             .Select(pb => pb.SeatId)
             .ToList();
 
-        var availableSeats = totalSeats.Where(s => !bookedSeatIds.Contains(s.Id)).ToList();
-        if (availableSeats.Count < bookingRequest.Passengers.Count)
+        var availableSeats = allSeats.Where(s => !bookedSeatIds.Contains(s.Id)).ToList();
+        if (availableSeats.Count < request.Passengers.Count)
         {
             return BadRequest("Not enough seats left!");
         }
-        var fromStation = _db.Stations.FirstOrDefault(st => st.Code.ToLower() == bookingRequest.From.Trim().ToLower());
-        var toStation = _db.Stations.FirstOrDefault(st => st.Code.ToLower() == bookingRequest.To.Trim().ToLower());
-        if (fromStation == null || toStation == null)
-        {
-            return BadRequest("station does not exist");
-        }
-        //creating the booking object
+
+        // 4. Create booking, passengers, and seat assignments
         var booking = new Booking
         {
             Id = Guid.NewGuid(),
             Pnr = $"RR{Random.Shared.Next(100000, 999999)}",
             TrainId = train.Id,
-            JourneyDate = bookingRequest.JourneyDate,
-            SourceStationId = fromStation.Id,
-            DestinationStationId = toStation.Id,
+            JourneyDate = request.JourneyDate,
+            SourceStationId = sourceStation.Id,
+            DestinationStationId = destinationStation.Id,
             Status = BookingStatus.Confirmed
         };
         _db.Bookings.Add(booking);
+
         var passengerResponses = new List<PassengerBookingResponseDto>();
-        foreach (var passenger in bookingRequest.Passengers)
+
+        foreach (var passengerInput in request.Passengers)
         {
-            var newPassenger = new Passenger
+            var passenger = new Passenger
             {
                 Id = Guid.NewGuid(),
+                Name = passengerInput.Name,
+                Age = passengerInput.Age,
+                Gender = passengerInput.Gender,
+            };
+            _db.Passengers.Add(passenger);
+
+            var randomIndex = Random.Shared.Next(availableSeats.Count);
+            var assignedSeat = availableSeats[randomIndex];
+            availableSeats.RemoveAt(randomIndex);
+
+            var passengerBooking = new PassengerBooking
+            {
+                Id = Guid.NewGuid(),
+                PassengerId = passenger.Id,
+                BookingId = booking.Id,
+                SeatId = assignedSeat.Id,
+            };
+            _db.PassengerBookings.Add(passengerBooking);
+
+            var coachNumber = coaches.First(c => c.Id == assignedSeat.CoachId).CoachNumber;
+            passengerResponses.Add(new PassengerBookingResponseDto
+            {
                 Name = passenger.Name,
                 Age = passenger.Age,
                 Gender = passenger.Gender,
-            };
-            _db.Passengers.Add(newPassenger);
-            int index = Random.Shared.Next(availableSeats.Count);
-            var seat = availableSeats[index];
-            availableSeats.RemoveAt(index);
-            var newPassengerBooking = new PassengerBooking
-            {
-                Id = Guid.NewGuid(),
-                PassengerId = newPassenger.Id,
-                BookingId = booking.Id,
-                SeatId = seat.Id,
-            };
-            var coachNumber = coaches.First(c => c.Id == seat.CoachId).CoachNumber;
-            var passengerDetails = new PassengerBookingResponseDto
-            {
-                Name = newPassenger.Name,
-                Age = newPassenger.Age,
-                Gender = newPassenger.Gender,
                 CoachNumber = coachNumber,
-                SeatNumber = seat.SeatNumber.ToString(),
-            };
-            passengerResponses.Add(passengerDetails);
-            _db.PassengerBookings.Add(newPassengerBooking);
+                SeatNumber = assignedSeat.SeatNumber.ToString(),
+            });
         }
 
+        // 5. Save everything in one database call
         await _db.SaveChangesAsync();
-        var bookedTicket = new BookingResponseDto
+
+        // 6. Build and return the ticket response
+        var response = new BookingResponseDto
         {
             Pnr = booking.Pnr,
             TrainName = train.Name,
             TrainCode = train.Code,
             JourneyDate = booking.JourneyDate,
-            SourceStationName = fromStation.Name,
-            DestinationStationName = toStation.Name,
-            TravelClass = bookingRequest.TravelClass,
+            SourceStationName = sourceStation.Name,
+            DestinationStationName = destinationStation.Name,
+            TravelClass = request.TravelClass,
             Status = booking.Status.ToString(),
             Passengers = passengerResponses
         };
-        return Ok(bookedTicket);
+
+        return Ok(response);
     }
 }
