@@ -1,6 +1,6 @@
 namespace RailRush.Api.Dtos;
 
-public class CreateBookingRequest
+public class BookingRequestDto
 {
     public string TrainCode { get; set; } = string.Empty;
     public string From { get; set; } = string.Empty;

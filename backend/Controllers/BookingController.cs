@@ -15,7 +15,7 @@ public class BookingController : ControllerBase
         _db = db;
     }
     [HttpPost]
-    public async Task<IActionResult> CreateBooking([FromBody] CreateBookingRequest bookingRequest)
+    public async Task<IActionResult> CreateBooking([FromBody] BookingRequestDto bookingRequest)
     {
         //check if passengers are present
         if (bookingRequest.Passengers.Count == 0 || bookingRequest.Passengers.Count > 6)
