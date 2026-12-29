@@ -11,7 +11,7 @@ export const Home: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState('');
-
+  const [searchParams, setSearchParams] = useState<SearchFormValues | null>(null);
   useEffect(() => {
     const loadStations = async () => {
       try {
@@ -30,6 +30,7 @@ export const Home: React.FC = () => {
     setIsLoading(true);
     setApiError('');
     setTrains([]);
+    setSearchParams(values);
 
     try {
       const data = await apiFetchJson<TrainResult[]>(
@@ -75,10 +76,17 @@ export const Home: React.FC = () => {
           <p className="text-sm text-text-2">No trains found for this route and date.</p>
         </Card>
       )}
-      {!isLoading && !apiError && trains.length > 0 && (
+      {!isLoading && !apiError && trains.length > 0 && searchParams && (
         <div className="space-y-space-4">
           {trains.map((train) => (
-            <TrainResultCard key={train.code} train={train} />
+            <TrainResultCard
+              key={train.code}
+              train={train}
+              from={searchParams.from}
+              to={searchParams.to}
+              journeyDate={searchParams.date}
+              travelClass={searchParams.class}
+            />
           ))}
         </div>
       )}

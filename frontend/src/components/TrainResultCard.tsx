@@ -6,9 +6,19 @@ import type { ScheduleStop, TrainResult } from '../types/train';
 
 interface TrainResultCardProps {
   train: TrainResult;
+  from: string;
+  to: string;
+  journeyDate: string;
+  travelClass: string;
 }
 
-export const TrainResultCard: React.FC<TrainResultCardProps> = ({ train }) => {
+export const TrainResultCard: React.FC<TrainResultCardProps> = ({
+  train,
+  from,
+  to,
+  journeyDate,
+  travelClass,
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [stops, setStops] = useState<ScheduleStop[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,7 +71,15 @@ export const TrainResultCard: React.FC<TrainResultCardProps> = ({ train }) => {
         </div>
       </div>
 
-      {isBookingOpen && <BookingForm />}
+      {isBookingOpen && (
+        <BookingForm
+          train={train}
+          from={from}
+          to={to}
+          journeyDate={journeyDate}
+          travelClass={travelClass}
+        />
+      )}
 
       {isExpanded && (
         <div className="pt-space-3 border-t border-border/50">
