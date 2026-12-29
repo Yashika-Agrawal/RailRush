@@ -48,8 +48,25 @@ public class BookingController : ControllerBase
         {
             return BadRequest("Station does not exist.");
         }
+        //find non overlap stations
+        var stops = _db.TrainStops.Where(ts => ts.TrainId == train.Id).ToList();
+        Dictionary<Guid, int> stationLookup = new();
+        foreach (var stop in stops)
+        {
+            stationLookup[stop.StationId] = stop.Sequence;
+        }
+        if (!stationLookup.ContainsKey(sourceStation.Id) || !stationLookup.ContainsKey(destinationStation.Id))
+        {
+            return BadRequest("Station is not on this train's route.");
+        }
 
-        // 3. Find available seats for the requested train, class, and date
+        var reqStart = stationLookup[sourceStation.Id];
+        var reqEnd = stationLookup[destinationStation.Id];
+        if (reqStart >= reqEnd)
+        {
+            return BadRequest("Incorrect station requested.");
+        }
+        //Find available seats for the requested train, class, and date
         var coaches = _db.Coaches
             .Where(c => c.Class == request.TravelClass && c.TrainId == train.Id)
             .ToList();
@@ -61,12 +78,27 @@ public class BookingController : ControllerBase
             allSeats.AddRange(coachSeats);
         }
 
-        var bookedSeatIds = _db.PassengerBookings
+        var existingBookings = _db.PassengerBookings
             .Where(pb => pb.Booking.TrainId == train.Id
                 && pb.Booking.JourneyDate == request.JourneyDate
                 && pb.Booking.Status != BookingStatus.Cancelled)
-            .Select(pb => pb.SeatId)
+            .Select(pb => new
+            {
+                pb.SeatId,
+                pb.Booking.SourceStationId,
+                pb.Booking.DestinationStationId
+            })
             .ToList();
+
+        var bookedSeatIds = existingBookings
+            .Where(eb =>
+            {
+                var existingStart = stationLookup[eb.SourceStationId];
+                var existingEnd = stationLookup[eb.DestinationStationId];
+                return existingStart < reqEnd && reqStart < existingEnd;
+            })
+            .Select(eb => eb.SeatId)
+            .ToHashSet();
 
         var availableSeats = allSeats.Where(s => !bookedSeatIds.Contains(s.Id)).ToList();
         if (availableSeats.Count < request.Passengers.Count)
