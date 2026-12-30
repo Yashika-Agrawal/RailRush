@@ -52,13 +52,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   };
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const request = {
+    const request: BookingRequest = {
       trainCode: train.code,
       from,
       to,
       journeyDate,
       travelClass,
-      passengers,
+      passengers: passengers.map((p) => ({
+        name: p.name.trim(),
+        age: Number(p.age),
+        gender: p.gender,
+      })),
     };
     console.log(request);
     const data = await apiPostJson<BookingResponse, BookingRequest>(
