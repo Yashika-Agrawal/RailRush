@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="RailRush.Api.csproj" />
+  <Project Path="RailRush.Api.Tests/RailRush.Api.Tests.csproj" />
 </Solution>

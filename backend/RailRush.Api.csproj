@@ -16,4 +16,10 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="RailRush.Api.Tests/**" />
+    <Content Remove="RailRush.Api.Tests/**" />
+    <None Remove="RailRush.Api.Tests/**" />
+  </ItemGroup>
+
 </Project>
