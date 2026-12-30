@@ -10,7 +10,7 @@ services:
     restart: always
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-railrush};Username=${POSTGRES_USER:-railrush};Password=${POSTGRES_PASSWORD:-railrush_dev_password}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:?POSTGRES_DB must be set};Username=${POSTGRES_USER:?POSTGRES_USER must be set};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
     depends_on:
       postgres:
         condition: service_healthy
@@ -21,9 +21,9 @@ services:
     image: postgres:18-alpine3.24
     restart: always
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-railrush}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-railrush_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-railrush}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
