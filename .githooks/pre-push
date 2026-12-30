@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -e
+
+echo "Running pre-push checks..."
+
+echo "-> Frontend build (tsc + vite build)"
+cd frontend
+npm run build
+cd ..
+
+echo "-> Backend tests (dotnet test)"
+dotnet test backend/RailRush.Api.Tests/RailRush.Api.Tests.csproj --no-restore
+
+echo "All pre-push checks passed."
