@@ -13,7 +13,8 @@ RUN npm ci
 # Copy application source code
 COPY . .
 
-# Build production files
+# Build production files (empty API base URL uses same origin via Caddy /api/*)
+ENV VITE_API_BASE_URL=""
 RUN npm run build
 
 
