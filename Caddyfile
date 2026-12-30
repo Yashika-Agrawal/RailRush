@@ -1,4 +1,11 @@
 railrush-dev.duckdns.org {
     tls internal
-    reverse_proxy frontend:80
+
+    handle /api/* {
+        reverse_proxy backend:8080
+    }
+
+    handle {
+        reverse_proxy frontend:80
+    }
 }

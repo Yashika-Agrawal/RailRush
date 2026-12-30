@@ -5,6 +5,18 @@ services:
     networks:
       - internal-net
 
+  backend:
+    image: yashika292002/railrush-api:latest
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-railrush};Username=${POSTGRES_USER:-railrush};Password=${POSTGRES_PASSWORD:-railrush_dev_password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal-net
+
   postgres:
     image: postgres:18-alpine3.24
     restart: always
@@ -38,6 +50,7 @@ services:
       - internal-net
     depends_on:
       - frontend
+      - backend
 
 networks:
   internal-net:
